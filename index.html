@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESL Games App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes flash {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0; }
+        }
+        @keyframes rollIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 0.8; transform: translateY(0); }
+        }
+        @keyframes rollOut {
+            from { opacity: 0.8; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-50px); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        @keyframes floatLet1 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(20px, 15px) rotate(10deg); } }
+        @keyframes floatLet2 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-15px, 20px) rotate(-10deg); } }
+        @keyframes floatLet3 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-20px, -15px) rotate(10deg); } }
+        @keyframes floatLet4 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(15px, -20px) rotate(-10deg); } }
+        
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-flash { animation: flash 0.5s infinite; }
+        .animate-roll-in { animation: rollIn 1s forwards; }
+        .animate-roll-out { animation: rollOut 1s forwards; }
+        .animate-pop { animation: pop 0.3s ease-in-out; }
+        
+        .animate-float-letter-1 { animation: floatLet1 2s ease-in-out infinite alternate; }
+        .animate-float-letter-2 { animation: floatLet2 2.5s ease-in-out infinite alternate; }
+        .animate-float-letter-3 { animation: floatLet3 2.2s ease-in-out infinite alternate; }
+        .animate-float-letter-4 { animation: floatLet4 2.7s ease-in-out infinite alternate; }
+        
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .hide { display: none !important; }
+        
+        /* Tab Content Control */
+        .tab-content { display: none; }
+        .tab-content.active { display: flex; }
+    </style>
+</head>
+<body class="bg-sky-300 overflow-hidden select-none">
+
+    <!-- Global Background Scenery -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute -top-10 -right-10 w-48 h-48 bg-yellow-300 rounded-full shadow-[0_0_60px_rgba(253,224,71,0.6)]"></div>
+        <div class="absolute top-10 left-10 w-32 h-16 bg-white rounded-full opacity-80 shadow-md"></div>
+        <div class="absolute top-24 left-1/4 w-48 h-24 bg-white rounded-full opacity-90 shadow-md"></div>
+        <div class="absolute top-16 right-1/3 w-40 h-20 bg-white rounded-full opacity-80 shadow-md"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-1/2">
+            <div class="absolute bottom-0 left-[-10%] w-[60%] h-full bg-lime-400 rounded-t-[100%] border-t-8 border-lime-500 z-10"></div>
+            <div class="absolute bottom-0 right-[-10%] w-[70%] h-[120%] bg-green-500 rounded-t-[100%] border-t-8 border-green-600 z-0"></div>
+        </div>
+    </div>
+
+    <!-- HEADER (Contains Team Scoreboards and Title) -->
+    <header class="fixed top-0 w-full bg-white/95 backdrop-blur-md shadow-md z-50 py-3 px-6 rounded-b-3xl border-b-4 border-slate-200 transition-all duration-300 flex flex-row items-center justify-between">
+        <div class="flex items-center gap-3 flex-shrink-0">
+            <span class="text-3xl text-blue-500">🏆</span>
+            <h1 id="header-title" class="text-2xl md:text-3xl font-black text-blue-600 uppercase tracking-widest drop-shadow-sm whitespace-nowrap text-left">
+                Home
+            </h1>
+        </div>
+        <!-- Team Scoreboards Container -->
+        <div id="header-teams" class="flex gap-2 md:gap-3 overflow-x-auto hide-scrollbar flex-1 justify-end pl-4">
+            <!-- Teams injected via JS -->
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main id="main-content" class="relative z-10 w-full h-screen pt-32 pb-32 flex flex-col items-center overflow-y-auto px-4 md:px-8 transition-all duration-300">
+        
+        <!-- ========================================== -->
+        <!-- TAB 1: HOME -->
+        <!-- ========================================== -->
+        <div id="tab-home" class="tab-content active w-full max-w-5xl flex-col items-center pt-8 pb-12">
+            <div class="bg-white/95 backdrop-blur-sm p-8 md:p-12 rounded-3xl shadow-2xl text-center border-4 border-slate-200 w-full animate-in zoom-in duration-300">
+                <div class="text-7xl mb-4">🏫</div>
+                <h2 class="text-4xl md:text-5xl font-black text-blue-600 mb-8 uppercase tracking-wide">Welcome to Class!</h2>
+                
+                <div class="bg-slate-100 p-6 md:p-8 rounded-2xl border-2 border-slate-200 inline-block w-full max-w-2xl">
+                    <h3 class="text-2xl font-bold text-slate-700 mb-6">How many teams today?</h3>
+                    <div class="flex flex-wrap gap-4 justify-center" id="team-buttons">
+                        <button onclick="selectTeams(2, this)" class="team-btn w-16 h-16 md:w-20 md:h-20 text-3xl font-bold bg-white text-slate-500 rounded-xl border-4 border-slate-300 hover:border-blue-400 hover:text-blue-500 transition-all shadow-sm">2</button>
+                        <button onclick="selectTeams(3, this)" class="team-btn w-16 h-16 md:w-20 md:h-20 text-3xl font-bold bg-white text-slate-500 rounded-xl border-4 border-slate-300 hover:border-blue-400 hover:text-blue-500 transition-all shadow-sm">3</button>
+                        <button onclick="selectTeams(4, this)" class="team-btn w-16 h-16 md:w-20 md:h-20 text-3xl font-bold bg-white text-slate-500 rounded-xl border-4 border-slate-300 hover:border-blue-400 hover:text-blue-500 transition-all shadow-sm">4</button>
+                        <button onclick="selectTeams(5, this)" class="team-btn w-16 h-16 md:w-20 md:h-20 text-3xl font-bold bg-white text-slate-500 rounded-xl border-4 border-slate-300 hover:border-blue-400 hover:text-blue-500 transition-all shadow-sm">5</button>
+                        <button onclick="selectTeams(6, this)" class="team-btn w-16 h-16 md:w-20 md:h-20 text-3xl font-bold bg-white text-slate-500 rounded-xl border-4 border-slate-300 hover:border-blue-400 hover:text-blue-500 transition-all shadow-sm">6</button>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-sm md:text-base text-slate-400 font-medium tracking-widest uppercase opacity-80">
+                    Teacher Lovely
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: VOCABULARY -->
+        <!-- ========================================== -->
+        <div id="tab-vocab" class="tab-content w-full max-w-6xl flex-col items-center justify-center flex-1 py-8">
+            <div class="bg-white/95 backdrop-blur-sm p-8 md:p-12 rounded-3xl shadow-2xl border-4 border-slate-200 w-full h-full flex flex-col items-center">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 w-full flex-1" id="vocab-grid">
+                    <!-- Injected via JS -->
+                </div>
+                <div id="vocab-action-container" class="w-full text-center mt-6 flex items-center justify-center shrink-0">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: TRUE OR FALSE -->
+        <!-- ========================================== -->
+        <div id="tab-tf" class="tab-content w-full max-w-6xl flex-col items-center justify-center my-auto">
+            <div class="bg-white/95 backdrop-blur-sm p-8 md:p-12 rounded-3xl shadow-2xl text-center border-4 border-slate-200 w-full relative">
+                
+                <div class="flex flex-col md:flex-row w-full gap-8 items-center justify-between">
+                    
+                    <!-- Left Side: Picture Only (No Bounce) -->
+                    <div class="flex-1 bg-slate-50 p-8 rounded-3xl border-4 border-slate-200 flex flex-col items-center justify-center text-center w-full min-h-[400px]">
+                        <div id="tf-emoji" class="drop-shadow-xl h-64 md:h-[300px] flex items-center justify-center w-full"></div>
+                    </div>
+
+                    <!-- Right Side: Sentence and Buttons -->
+                    <div class="flex-1 flex flex-col gap-8 w-full justify-center items-center">
+                        
+                        <!-- Season Pattern -->
+                        <div id="tf-pattern-season" class="hide space-y-4 w-full">
+                            <p class="text-4xl lg:text-5xl font-bold text-slate-800">What's your favorite season?</p>
+                            <p class="text-4xl lg:text-5xl xl:text-6xl font-bold text-blue-600 mt-4">
+                                My favorite season is <br class="hidden xl:block" /><span id="tf-word-season" class="text-amber-500 underline decoration-dotted"></span>.
+                            </p>
+                        </div>
+
+                        <!-- Weather Pattern -->
+                        <div id="tf-pattern-weather" class="hide space-y-4 w-full">
+                            <p class="text-4xl lg:text-5xl font-bold text-slate-800 mb-4">How's the weather?</p>
+                            <p class="text-4xl lg:text-5xl xl:text-6xl font-bold text-blue-600 mt-4">
+                                It's <br class="hidden xl:block" /><span id="tf-word-weather" class="text-amber-500 underline decoration-dotted"></span>.
+                            </p>
+                        </div>
+                        
+                        <!-- Buttons -->
+                        <div class="flex flex-row gap-4 w-full justify-center mt-4">
+                            <button id="btn-true" onclick="selectTFAnswer(true)" class="flex-1 px-4 py-4 text-3xl md:text-4xl font-bold text-white bg-blue-500 rounded-2xl hover:bg-blue-400 transition-all shadow-lg border-4 border-blue-600 flex items-center justify-center gap-2">
+                                ✔ TRUE
+                            </button>
+                            <button id="btn-false" onclick="selectTFAnswer(false)" class="flex-1 px-4 py-4 text-3xl md:text-4xl font-bold text-white bg-red-500 rounded-2xl hover:bg-red-400 transition-all shadow-lg border-4 border-red-600 flex items-center justify-center gap-2">
+                                ✖ FALSE
+                            </button>
+                        </div>
+                        
+                        <button id="tf-next-btn" onclick="generateTF()" class="hide w-full mt-2 px-8 py-4 text-2xl font-bold text-white bg-amber-500 rounded-2xl hover:bg-amber-400 hover:scale-105 transition-all shadow-lg animate-in zoom-in">
+                            Next Question ➡️
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: BAD LUCK BILLY -->
+        <!-- ========================================== -->
+        <div id="tab-game" class="tab-content w-full max-w-6xl flex-col items-center justify-center h-[600px] relative my-auto">
+            
+            <!-- Pause Overlay -->
+            <div id="pause-overlay" class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-40 rounded-3xl hide flex flex-col items-center justify-center border-4 border-slate-600">
+                <div class="text-8xl mb-4">⏸️</div>
+                <h2 class="text-5xl font-black text-white mb-8">GAME PAUSED</h2>
+                <button onclick="resumeGame()" class="px-12 py-6 text-3xl font-bold text-slate-900 bg-yellow-400 rounded-2xl hover:bg-yellow-300 hover:scale-105 transition-all shadow-[0_0_40px_rgba(250,204,21,0.4)]">
+                    ▶️ Resume Game
+                </button>
+            </div>
+
+            <!-- Start View -->
+            <div id="start-view" class="bg-white/95 backdrop-blur-sm p-12 rounded-3xl shadow-2xl text-center max-w-2xl border-4 border-slate-200">
+                <h1 class="text-6xl font-black text-amber-500 mb-2 drop-shadow-sm uppercase tracking-wider">Bad Luck</h1>
+                <h1 class="text-7xl font-black text-amber-500 mb-8 drop-shadow-md uppercase tracking-wider">Billy</h1>
+                <p class="text-xl text-slate-700 mb-8 font-medium">Say the sentence for the picture. If Billy gets struck by lightning, sit down!</p>
+                <button onclick="startGame()" class="inline-flex items-center justify-center px-10 py-5 text-3xl font-bold text-white bg-blue-500 rounded-full hover:bg-blue-400 hover:scale-105 transition-all shadow-lg">
+                    ▶️ Start Game
+                </button>
+            </div>
+
+            <!-- Game View -->
+            <div id="game-view" class="w-full flex justify-between items-center gap-8 h-full hide">
+                <div class="flex-1 bg-white/95 rounded-3xl p-10 shadow-2xl border-4 border-slate-200 h-full flex flex-col justify-center relative overflow-hidden">
+                    <div class="absolute top-4 left-6 text-slate-400 font-bold text-lg">
+                        Safe Turns: <span id="survivors-count">0</span>
+                    </div>
+                    <div id="timer-display" class="absolute top-4 right-6 text-2xl font-black text-red-500 bg-red-100 px-4 py-2 rounded-full border-2 border-red-500 hide transition-all duration-300">
+                        ⏳ <span id="timer-count">8</span>s
+                    </div>
+
+                    <div id="content-question" class="space-y-8 flex flex-col items-center justify-center w-full">
+                        
+                        <!-- Jumbled Word Box -->
+                        <div id="jumbled-box" class="mb-2 h-40 w-full max-w-lg mx-auto bg-blue-50 rounded-3xl border-4 border-blue-200 relative overflow-hidden flex items-center justify-center shadow-inner">
+                            <!-- Letters injected via JS -->
+                        </div>
+
+                        <div id="pattern-season" class="hide space-y-4 w-full text-center">
+                            <p class="text-4xl lg:text-5xl font-bold text-slate-800">What's your favorite season?</p>
+                            <p class="text-4xl lg:text-5xl font-bold text-blue-600 mt-4">
+                                My favorite season is <span class="text-amber-500 tracking-widest border-b-8 border-amber-500 border-dotted pb-2 px-12"></span>.
+                            </p>
+                        </div>
+                        <div id="pattern-weather" class="hide space-y-4 w-full text-center">
+                            <p class="text-4xl lg:text-5xl font-bold text-slate-800 mb-4">How's the weather?</p>
+                            <p class="text-4xl lg:text-5xl font-bold text-blue-600 mt-4">
+                                It's <span class="text-amber-500 tracking-widest border-b-8 border-amber-500 border-dotted pb-2 px-12"></span>.
+                            </p>
+                        </div>
+
+                        <!-- Safe Button -->
+                        <button id="btn-billy-safe" onclick="markBillySafe()" class="mt-4 px-10 py-4 text-3xl font-bold text-white bg-green-500 rounded-2xl hover:bg-green-400 hover:scale-105 transition-all shadow-lg flex items-center gap-3 mx-auto border-4 border-green-600">
+                            ✔ Correct! (Safe)
+                        </button>
+                    </div>
+
+                    <div id="content-result" class="text-center hide">
+                        <p id="result-text" class="text-6xl font-black uppercase tracking-widest drop-shadow-md"></p>
+                    </div>
+                </div>
+
+                <div class="w-1/3 h-full relative flex items-end justify-center pb-12">
+                    <div id="dark-clouds" class="absolute top-0 w-full h-48 bg-slate-800 rounded-full blur-2xl opacity-80 hide z-20"></div>
+                    <div class="relative z-10 text-center">
+                        <div id="lightning" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-9xl text-yellow-400 animate-flash z-30 hide drop-shadow-[0_0_20px_rgba(250,204,21,1)]">⚡</div>
+                        <div id="billy-emoji" class="text-[12rem] leading-none drop-shadow-xl animate-float relative z-10"><img src="billy1.gif" alt="Billy" class="max-w-full max-h-full object-contain mx-auto" style="height: 250px;" onerror="this.onerror=null; this.outerHTML='👦🏼';"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: TOTAL SCORES -->
+        <!-- ========================================== -->
+        <div id="tab-scores" class="tab-content w-full max-w-6xl flex-col items-center pt-8 pb-12">
+            <div class="w-full bg-white/90 backdrop-blur-md rounded-3xl shadow-xl p-8 md:p-12 border-4 border-slate-200">
+                <div class="w-full flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+                    <div class="flex items-center gap-4">
+                        <span class="text-5xl md:text-6xl drop-shadow-md">🏆</span>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 uppercase tracking-widest">Final Scoreboard</h2>
+                    </div>
+                    <button onclick="resetScores()" class="flex items-center gap-2 px-6 py-3 border-2 border-red-200 text-red-500 bg-red-50 hover:bg-red-100 rounded-xl font-bold text-lg transition-all shadow-sm">
+                        🔄 Reset All
+                    </button>
+                </div>
+                
+                <div id="total-scores-list" class="flex flex-wrap justify-center gap-6 w-full">
+                    <!-- Injected via JS -->
+                    <div class="text-2xl text-slate-400 font-bold p-8 text-center w-full">Select teams on the Home tab to see scores!</div>
+                </div>
+
+                <div class="mt-12 text-center w-full text-sm md:text-base text-slate-400 font-medium tracking-widest uppercase opacity-80">
+                    Teacher Lovely
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER NAVIGATION -->
+    <footer class="fixed bottom-0 w-full bg-white/95 backdrop-blur-md shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] z-50 p-2 rounded-t-3xl border-t-4 border-slate-200">
+        <nav class="flex justify-around max-w-6xl mx-auto overflow-x-auto hide-scrollbar">
+            <button onclick="switchTab('home', 'Home', this)" class="nav-btn flex flex-col items-center px-4 md:px-6 py-2 rounded-xl text-blue-600 bg-blue-50 font-bold transition-all min-w-[80px]">
+                <span class="text-2xl md:text-3xl mb-1">🏠</span> <span class="text-xs md:text-base">Home</span>
+            </button>
+            <button onclick="switchTab('vocab', 'Vocabulary', this)" class="nav-btn flex flex-col items-center px-4 md:px-6 py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-bold transition-all min-w-[80px]">
+                <span class="text-2xl md:text-3xl mb-1">📖</span> <span class="text-xs md:text-base">Vocab</span>
+            </button>
+            <button onclick="switchTab('tf', 'True or False', this)" class="nav-btn flex flex-col items-center px-4 md:px-6 py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-bold transition-all min-w-[80px]">
+                <span class="text-2xl md:text-3xl mb-1">✅</span> <span class="text-xs md:text-base">T/F</span>
+            </button>
+            <button onclick="switchTab('game', 'Bad Luck Billy', this)" class="nav-btn flex flex-col items-center px-4 md:px-6 py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-bold transition-all min-w-[80px]">
+                <span class="text-2xl md:text-3xl mb-1">⚡</span> <span class="text-xs md:text-base">Billy</span>
+            </button>
+            <button onclick="switchTab('scores', 'Total Scores', this)" class="nav-btn flex flex-col items-center px-4 md:px-6 py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-bold transition-all min-w-[80px]">
+                <span class="text-2xl md:text-3xl mb-1">🏆</span> <span class="text-xs md:text-base">Scores</span>
+            </button>
+        </nav>
+    </footer>
+
+    <script>
+        // --- GLOBAL DATA ---
+        // Setup with local image files. Fallbacks to emoji if image is missing!
+        const VOCABULARY = [
+            // Stage 0: Seasons
+            { stage: 0, type: "season", text: "spring", emoji: "🌸", image: "spring.png" },
+            { stage: 0, type: "season", text: "summer", emoji: "☀️", image: "summer.png" },
+            { stage: 0, type: "season", text: "winter", emoji: "⛄", image: "winter.png" },
+            { stage: 0, type: "season", text: "fall", emoji: "🍁", image: "fall.png" },
+            
+            // Stage 1: Core Weather
+            { stage: 1, type: "weather", text: "wet", emoji: "☔", image: "wet.png" },
+            { stage: 1, type: "weather", text: "dry", emoji: "🌵", image: "dry.png" },
+            { stage: 1, type: "weather", text: "foggy", emoji: "🌫️", image: "foggy.png" },
+            { stage: 1, type: "weather", text: "snowy", emoji: "🌨️", image: "snowy.png" },
+
+            // Stage 2: Learn More (Extra Weather)
+            { stage: 2, type: "weather", text: "rainy", emoji: "🌧️", image: "rainy.png" },
+            { stage: 2, type: "weather", text: "sunny", emoji: "🌞", image: "sunny.png" },
+            { stage: 2, type: "weather", text: "windy", emoji: "💨", image: "windy.png" },
+            { stage: 2, type: "weather", text: "cloudy", emoji: "☁️", image: "cloudy.png" },
+            { stage: 2, type: "weather", text: "stormy", emoji: "⛈️", image: "stormy.png" },
+            { stage: 2, type: "weather", text: "warm", emoji: "🌡️", image: "warm.png" },
+            { stage: 2, type: "weather", text: "cool", emoji: "🍃", image: "cool.png" }
+        ];
+
+        // Distinct colors for each team globally
+        const TEAM_COLORS = [
+            { main: 'bg-[#f43f5e]', bottom: 'border-[#e11d48]', minusBg: 'bg-[#fb7185]', text: 'text-white' }, // Red
+            { main: 'bg-[#3b82f6]', bottom: 'border-[#2563eb]', minusBg: 'bg-[#60a5fa]', text: 'text-white' }, // Blue
+            { main: 'bg-[#10b981]', bottom: 'border-[#059669]', minusBg: 'bg-[#34d399]', text: 'text-white' }, // Green
+            { main: 'bg-[#f59e0b]', bottom: 'border-[#d97706]', minusBg: 'bg-[#fbbf24]', text: 'text-white' }, // Amber
+            { main: 'bg-[#8b5cf6]', bottom: 'border-[#7c3aed]', minusBg: 'bg-[#a78bfa]', text: 'text-white' }, // Purple
+            { main: 'bg-[#ec4899]', bottom: 'border-[#db2777]', minusBg: 'bg-[#f472b6]', text: 'text-white' }  // Pink
+        ];
+
+        // --- AUDIO SYSTEM ---
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) { 
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)(); 
+            }
+            if (audioCtx.state === 'suspended') { 
+                audioCtx.resume(); 
+            }
+        }
+        
+        function playSound(type) {
+            if (!audioCtx) return; 
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'tick') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'safe') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'zap') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.5);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'point') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(880, audioCtx.currentTime); 
+                osc.frequency.exponentialRampToValueAtTime(1760, audioCtx.currentTime + 0.1); 
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'boink') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // --- TAB NAVIGATION SYSTEM ---
+        let currentTab = 'home';
+        function switchTab(tabId, title, btnElement) {
+            initAudio(); 
+            document.getElementById('header-title').innerText = title;
+            
+            if (currentTab === 'game' && tabId !== 'game' && gameState !== 'idle') {
+                pauseGame();
+            }
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            if (btnElement) {
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.className = "nav-btn flex flex-col items-center px-4 md:px-6 py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-bold transition-all min-w-[80px]";
+                });
+                btnElement.className = "nav-btn flex flex-col items-center px-4 md:px-6 py-2 rounded-xl text-blue-600 bg-blue-50 font-bold transition-all min-w-[80px]";
+            }
+            
+            currentTab = tabId;
+
+            if(tabId === 'vocab') {
+                currentVocabStage = 0; // Reset to the first vocab stage (Seasons)
+                renderVocab(true);     // Force re-render to update the view
+            }
+            if(tabId === 'tf') generateTF();
+            if(tabId === 'scores') renderTotalScores();
+        }
+
+        // --- TEAM & SCORE SYSTEM ---
+        let numTeams = 0;
+        let teamScores = [];
+
+        function selectTeams(num, btnElement) {
+            initAudio();
+            numTeams = num;
+            teamScores = new Array(num).fill(0);
+            
+            document.querySelectorAll('.team-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-600', 'scale-110');
+                btn.classList.add('border-slate-300', 'bg-white', 'text-slate-500');
+            });
+            btnElement.classList.remove('border-slate-300', 'bg-white', 'text-slate-500');
+            btnElement.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-600', 'scale-110');
+
+            renderScoreboards();
+            renderTotalScores();
+        }
+
+        function renderScoreboards() {
+            const container = document.getElementById('header-teams');
+            container.innerHTML = '';
+            if(numTeams === 0) return;
+
+            for(let i=0; i<numTeams; i++) {
+                const color = TEAM_COLORS[i % TEAM_COLORS.length];
+                container.innerHTML += `
+                    <div id="header-team-card-${i}" class="flex flex-col items-center justify-center ${color.main} rounded-xl shadow-sm min-w-[70px] md:min-w-[80px] h-[50px] md:h-[60px] cursor-pointer hover:brightness-110 transition-all" onclick="addPoint(${i})">
+                        <h3 class="text-[10px] md:text-[11px] font-bold text-white/90 uppercase tracking-wider mb-0.5">Team ${i+1}</h3>
+                        <div class="text-xl md:text-2xl font-black text-white leading-none" id="header-score-display-${i}">${teamScores[i]}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('main-content').classList.remove('pt-32');
+            document.getElementById('main-content').classList.add('pt-40', 'md:pt-44');
+        }
+
+        function renderTotalScores() {
+            const container = document.getElementById('total-scores-list');
+            if(numTeams === 0) return;
+            
+            container.innerHTML = '';
+            for(let i=0; i<numTeams; i++) {
+                const color = TEAM_COLORS[i % TEAM_COLORS.length];
+                container.innerHTML += `
+                    <div class="relative flex flex-col ${color.main} p-5 rounded-3xl border-b-8 ${color.bottom} shadow-xl transform transition-transform hover:-translate-y-2 w-full sm:w-[280px]">
+                        <h3 class="text-2xl font-black text-white text-center mb-5 tracking-widest uppercase">Team ${i+1}</h3>
+                        <div class="bg-white rounded-2xl py-12 mb-5 flex justify-center items-center shadow-inner">
+                            <span class="text-8xl font-black text-slate-800 leading-none" id="total-score-display-${i}">${teamScores[i]}</span>
+                        </div>
+                        <div class="flex gap-3 h-16">
+                            <button onclick="boinkPoint(${i}, event)" class="w-1/3 ${color.minusBg} rounded-xl text-white font-black text-4xl hover:brightness-110 transition-all flex items-center justify-center pb-2 shadow-sm">-</button>
+                            <button onclick="addPoint(${i})" class="w-2/3 bg-white rounded-xl text-slate-800 font-black text-4xl hover:bg-slate-100 transition-all flex items-center justify-center pb-1 shadow-sm">+</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function resetScores() {
+            initAudio();
+            teamScores.fill(0);
+            renderScoreboards();
+            renderTotalScores();
+            playSound('boink'); 
+        }
+
+        function addPoint(teamIndex) {
+            initAudio();
+            teamScores[teamIndex]++;
+            playSound('point');
+            
+            const headerDisplay = document.getElementById(`header-score-display-${teamIndex}`);
+            if(headerDisplay) headerDisplay.innerText = teamScores[teamIndex];
+            
+            const totalDisplay = document.getElementById(`total-score-display-${teamIndex}`);
+            if(totalDisplay) totalDisplay.innerText = teamScores[teamIndex];
+            
+            const card = document.getElementById(`header-team-card-${teamIndex}`);
+            if(card) {
+                card.classList.remove('animate-pop');
+                void card.offsetWidth; 
+                card.classList.add('animate-pop');
+            }
+        }
+
+        function boinkPoint(teamIndex, event) {
+            if(event) event.stopPropagation(); 
+            initAudio();
+            teamScores[teamIndex]--;
+            playSound('boink');
+            
+            const headerDisplay = document.getElementById(`header-score-display-${teamIndex}`);
+            if(headerDisplay) headerDisplay.innerText = teamScores[teamIndex];
+            
+            const totalDisplay = document.getElementById(`total-score-display-${teamIndex}`);
+            if(totalDisplay) totalDisplay.innerText = teamScores[teamIndex];
+            
+            const card = document.getElementById(`header-team-card-${teamIndex}`);
+            if(card) {
+                card.classList.remove('animate-pop');
+                void card.offsetWidth; 
+                card.classList.add('animate-pop');
+            }
+        }
+
+        // --- VOCABULARY TAB LOGIC ---
+        let currentVocabStage = 0;
+        let revealedInStage = 0;
+        let totalInStage = 0;
+
+        function renderVocab(forceRender = false) {
+            const grid = document.getElementById('vocab-grid');
+            const actionContainer = document.getElementById('vocab-action-container');
+            
+            if(!forceRender && grid.children.length > 0) return; 
+            
+            grid.innerHTML = '';
+            actionContainer.innerHTML = '';
+            revealedInStage = 0;
+            
+            const currentItems = VOCABULARY.filter(item => item.stage === currentVocabStage);
+            totalInStage = currentItems.length;
+            
+            let titleHTML = '';
+            if (currentVocabStage === 0) titleHTML = '<div class="col-span-2 md:col-span-4 text-left border-b-4 border-amber-400 pb-2 mb-4"><h2 class="text-3xl md:text-5xl font-black text-slate-700 uppercase tracking-widest">Seasons</h2></div>';
+            else if (currentVocabStage === 1) titleHTML = '<div class="col-span-2 md:col-span-4 text-left border-b-4 border-amber-400 pb-2 mb-4"><h2 class="text-3xl md:text-5xl font-black text-slate-700 uppercase tracking-widest">Weather</h2></div>';
+            else if (currentVocabStage === 2) titleHTML = '<div class="col-span-2 md:col-span-4 text-left border-b-4 border-amber-400 pb-2 mb-4"><h2 class="text-3xl md:text-5xl font-black text-slate-700 uppercase tracking-widest">More Weather</h2></div>';
+
+            let cardsHTML = '';
+            currentItems.forEach(item => {
+                cardsHTML += `
+                    <div onclick="revealVocabWord(this)" class="bg-white p-4 md:p-6 rounded-3xl shadow-md border-2 border-slate-200 text-center hover:shadow-xl transition-all hover:scale-[1.02] flex flex-col items-center justify-center cursor-pointer relative group aspect-[4/3] overflow-hidden">
+                        <div class="absolute top-3 right-4 text-amber-400 text-2xl md:text-3xl group-hover:-translate-y-1 transition-transform z-10 drop-shadow">👆</div>
+                        <div class="absolute inset-0 p-4 flex items-center justify-center pointer-events-none">
+                            <img src="${item.image}" alt="${item.text}" class="w-full h-full object-contain" onerror="this.onerror=null; this.outerHTML='<span class=\\'text-7xl md:text-[8rem]\\'>${item.emoji}</span>';">
+                        </div>
+                        <div class="vocab-text text-3xl md:text-4xl font-black text-slate-800 opacity-0 transition-opacity duration-300 pointer-events-none absolute bottom-4 bg-white/95 px-6 py-2 rounded-xl shadow-md tracking-wider border-2 border-slate-100 z-10">${item.text}</div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = titleHTML + cardsHTML;
+        }
+
+        function revealVocabWord(element) {
+            initAudio();
+            const textEl = element.querySelector('.vocab-text');
+            if (textEl.classList.contains('opacity-0')) {
+                playSound('point');
+                textEl.classList.remove('opacity-0');
+                revealedInStage++;
+                checkStageComplete();
+            }
+        }
+        
+        function checkStageComplete() {
+            if (revealedInStage === totalInStage) {
+                const actionContainer = document.getElementById('vocab-action-container');
+                if (currentVocabStage === 0) {
+                    actionContainer.innerHTML = `<button onclick="nextVocabStage()" class="px-10 py-5 text-3xl font-bold text-white bg-blue-500 rounded-2xl hover:bg-blue-400 hover:scale-105 transition-all shadow-lg animate-in zoom-in">Next ➡️</button>`;
+                } else if (currentVocabStage === 1) {
+                    actionContainer.innerHTML = `<button onclick="nextVocabStage()" class="px-10 py-5 text-3xl font-bold text-white bg-amber-500 rounded-2xl hover:bg-amber-400 hover:scale-105 transition-all shadow-lg animate-in zoom-in">Learn More 🌟</button>`;
+                } else {
+                    actionContainer.innerHTML = `<div class="text-3xl font-bold text-green-500 animate-bounce">All Words Completed! 🎉</div>`;
+                }
+            }
+        }
+
+        function nextVocabStage() {
+            initAudio();
+            currentVocabStage++;
+            renderVocab(true); 
+        }
+
+        // --- TRUE OR FALSE TAB LOGIC ---
+        let currentTFAnswer = false;
+        let tfUnusedItems = [];
+
+        function generateTF() {
+            initAudio();
+            const btnTrue = document.getElementById('btn-true');
+            const btnFalse = document.getElementById('btn-false');
+            
+            // Reset Button Styles and Events
+            btnTrue.onclick = () => selectTFAnswer(true);
+            btnFalse.onclick = () => selectTFAnswer(false);
+            btnTrue.className = "flex-1 px-4 py-4 text-3xl md:text-4xl font-bold text-white bg-blue-500 rounded-2xl hover:bg-blue-400 transition-all shadow-lg border-4 border-blue-600 flex items-center justify-center gap-2";
+            btnFalse.className = "flex-1 px-4 py-4 text-3xl md:text-4xl font-bold text-white bg-red-500 rounded-2xl hover:bg-red-400 transition-all shadow-lg border-4 border-red-600 flex items-center justify-center gap-2";
+            
+            document.getElementById('tf-next-btn').classList.add('hide');
+
+            // Generate Random Content - Restrict True/False to Stage 0 (Seasons) and Stage 1 (Weather) only
+            const allTfVocab = VOCABULARY.filter(item => item.stage === 0 || item.stage === 1);
+            
+            if (tfUnusedItems.length === 0) {
+                tfUnusedItems = [...allTfVocab]; // Refill if empty to guarantee no repeats per cycle
+            }
+
+            const isTrue = Math.random() > 0.5;
+            currentTFAnswer = isTrue;
+            
+            const randomIndex = Math.floor(Math.random() * tfUnusedItems.length);
+            const randomItem = tfUnusedItems[randomIndex];
+            tfUnusedItems.splice(randomIndex, 1); // remove to prevent repeat
+            
+            let displayWord = randomItem.text;
+            let displayType = randomItem.type;
+            
+            if (!isTrue) {
+                let wrongItem;
+                do {
+                    wrongItem = allTfVocab[Math.floor(Math.random() * allTfVocab.length)];
+                } while (wrongItem.text === randomItem.text || wrongItem.type !== randomItem.type); 
+                displayWord = wrongItem.text;
+            }
+
+            document.getElementById('tf-emoji').innerHTML = `<img src="${randomItem.image}" alt="${randomItem.text}" class="max-w-full max-h-full object-contain mx-auto" style="height: 300px;" onerror="this.onerror=null; this.outerHTML='<span class=\\'text-[12rem]\\'>${randomItem.emoji}</span>';">`;
+            
+            if (displayType === "season") {
+                document.getElementById('tf-pattern-season').classList.remove('hide');
+                document.getElementById('tf-pattern-weather').classList.add('hide');
+                document.getElementById('tf-word-season').innerText = displayWord;
+            } else {
+                document.getElementById('tf-pattern-season').classList.add('hide');
+                document.getElementById('tf-pattern-weather').classList.remove('hide');
+                document.getElementById('tf-word-weather').innerText = displayWord;
+            }
+        }
+
+        function selectTFAnswer(userGuess) {
+            initAudio();
+            const btnTrue = document.getElementById('btn-true');
+            const btnFalse = document.getElementById('btn-false');
+
+            // Disable clicks
+            btnTrue.onclick = null;
+            btnFalse.onclick = null;
+
+            if (userGuess === currentTFAnswer) {
+                playSound('safe');
+            } else {
+                playSound('zap');
+            }
+
+            // Set Base Styles before coloring
+            btnTrue.className = "flex-1 px-4 py-4 text-3xl md:text-4xl font-bold text-white rounded-2xl transition-all shadow-lg border-4 flex items-center justify-center gap-2";
+            btnFalse.className = "flex-1 px-4 py-4 text-3xl md:text-4xl font-bold text-white rounded-2xl transition-all shadow-lg border-4 flex items-center justify-center gap-2";
+
+            // Highlight Correct vs Incorrect
+            if (currentTFAnswer === true) {
+                btnTrue.classList.add('bg-green-500', 'border-green-600', 'scale-105');
+                btnFalse.classList.add('bg-slate-300', 'border-slate-400', 'opacity-50');
+                if (userGuess === false) {
+                    btnFalse.classList.remove('bg-slate-300', 'border-slate-400');
+                    btnFalse.classList.add('bg-red-700', 'border-red-800');
+                }
+            } else {
+                btnFalse.classList.add('bg-green-500', 'border-green-600', 'scale-105');
+                btnTrue.classList.add('bg-slate-300', 'border-slate-400', 'opacity-50');
+                if (userGuess === true) {
+                    btnTrue.classList.remove('bg-slate-300', 'border-slate-400');
+                    btnTrue.classList.add('bg-red-700', 'border-red-800');
+                }
+            }
+
+            document.getElementById('tf-next-btn').classList.remove('hide');
+        }
+
+        // --- BAD LUCK BILLY LOGIC ---
+        const QUESTION_TIME_LIMIT = 10;
+        let gameState = 'idle'; 
+        let survivors = 0;
+        let isBadLuck = false;
+        let timerInterval, autoAdvanceTimeout, shuffleInterval;
+        let timeLeft = 0;
+
+        // Helper string scrambler (Guarantees it is always jumbled)
+        function shuffleString(str) {
+            if (str.length <= 1) return str;
+            let jumbled = str;
+            while (jumbled === str) {
+                const arr = str.split('');
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                jumbled = arr.join('');
+            }
+            return jumbled;
+        }
+
+        function startGame() {
+            initAudio();
+            survivors = 0;
+            gameState = 'playing';
+            document.getElementById('start-view').classList.add('hide');
+            document.getElementById('game-view').classList.remove('hide');
+            generateNextTurn();
+        }
+
+        function generateNextTurn() {
+            gameState = 'playing';
+            const randomItem = VOCABULARY[Math.floor(Math.random() * VOCABULARY.length)];
+            
+            // Jumble Logic
+            const word = randomItem.text;
+            const jumbled = shuffleString(word);
+            const box = document.getElementById('jumbled-box');
+            box.innerHTML = '';
+            
+            for(let i=0; i<jumbled.length; i++) {
+                const span = document.createElement('span');
+                span.innerText = jumbled[i].toLowerCase();
+                
+                // Distribute horizontally, randomize vertically slightly
+                const slice = 80 / jumbled.length;
+                const left = 10 + (i * slice) + (Math.random() * (slice / 2)); 
+                const top = 30 + Math.random() * 30; 
+                
+                const animType = Math.floor(Math.random() * 4) + 1;
+                
+                // Added transition-all for smooth continuous shuffling
+                span.className = `absolute text-5xl md:text-6xl font-black text-amber-500 animate-float-letter-${animType} drop-shadow-md transition-all duration-1000 ease-in-out`;
+                span.style.top = `${top}%`;
+                span.style.left = `${left}%`;
+                span.style.animationDuration = `${2 + Math.random() * 2}s`;
+                span.style.animationDelay = `-${Math.random() * 2}s`;
+                
+                box.appendChild(span);
+            }
+
+            startShuffleInterval();
+
+            document.getElementById('survivors-count').innerText = survivors;
+
+            document.getElementById('content-result').classList.add('hide');
+            document.getElementById('dark-clouds').classList.add('hide');
+            document.getElementById('dark-clouds').classList.remove('animate-roll-in', 'animate-roll-out');
+            document.getElementById('lightning').classList.add('hide');
+            document.getElementById('content-question').classList.remove('hide');
+            document.getElementById('timer-display').classList.remove('hide');
+            
+            if (randomItem.type === "season") {
+                document.getElementById('pattern-season').classList.remove('hide');
+                document.getElementById('pattern-weather').classList.add('hide');
+            } else {
+                document.getElementById('pattern-season').classList.add('hide');
+                document.getElementById('pattern-weather').classList.remove('hide');
+            }
+
+            document.getElementById('billy-emoji').innerHTML = `<img src="billy1.gif" alt="Billy" class="max-w-full max-h-full object-contain mx-auto" style="height: 250px;" onerror="this.onerror=null; this.outerHTML='👦🏼';">`;
+            document.getElementById('billy-emoji').classList.add('animate-float');
+            
+            timeLeft = QUESTION_TIME_LIMIT;
+            startTimerInterval();
+        }
+
+        function startShuffleInterval() {
+            clearInterval(shuffleInterval);
+            shuffleInterval = setInterval(() => {
+                const spans = document.querySelectorAll('#jumbled-box span');
+                if (spans.length === 0) return;
+                
+                let slots = Array.from({length: spans.length}, (_, i) => i);
+                slots.sort(() => Math.random() - 0.5);
+                
+                spans.forEach((span, idx) => {
+                    const i = slots[idx];
+                    const slice = 80 / spans.length;
+                    const left = 10 + (i * slice) + (Math.random() * (slice / 2)); 
+                    const top = 30 + Math.random() * 30; 
+                    
+                    span.style.left = `${left}%`;
+                    span.style.top = `${top}%`;
+                });
+            }, 1500);
+        }
+
+        function startTimerInterval() {
+            document.getElementById('timer-count').innerText = timeLeft;
+            clearInterval(timerInterval);
+            clearTimeout(autoAdvanceTimeout);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-count').innerText = timeLeft;
+                playSound('tick');
+                
+                if (timeLeft <= 3) document.getElementById('timer-display').classList.add('animate-pulse');
+                else document.getElementById('timer-display').classList.remove('animate-pulse');
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isBadLuck = true; // ZAPPED due to timeout
+                    cloudsRollIn();
+                }
+            }, 1000);
+        }
+
+        function markBillySafe() {
+            if (gameState !== 'playing') return;
+            initAudio();
+            clearInterval(timerInterval);
+            clearTimeout(autoAdvanceTimeout);
+            clearInterval(shuffleInterval);
+            
+            isBadLuck = false; // SAVED
+            
+            document.getElementById('content-question').classList.add('hide');
+            document.getElementById('timer-display').classList.add('hide');
+            
+            resolveLuck();
+        }
+
+        function cloudsRollIn() {
+            gameState = 'clouds';
+            clearInterval(shuffleInterval);
+            document.getElementById('content-question').classList.add('hide');
+            document.getElementById('timer-display').classList.add('hide');
+            document.getElementById('dark-clouds').classList.remove('hide', 'animate-roll-out');
+            document.getElementById('dark-clouds').classList.add('animate-roll-in');
+            document.getElementById('billy-emoji').innerHTML = `<img src="billy1.gif" alt="Billy" class="max-w-full max-h-full object-contain mx-auto" style="height: 250px;" onerror="this.onerror=null; this.outerHTML='😰';">`;
+            document.getElementById('billy-emoji').classList.remove('animate-float');
+
+            autoAdvanceTimeout = setTimeout(resolveLuck, 1500);
+        }
+
+        function resolveLuck() {
+            gameState = 'result';
+            document.getElementById('content-result').classList.remove('hide');
+            const resultText = document.getElementById('result-text');
+
+            if (isBadLuck) {
+                survivors = 0;
+                playSound('zap');
+                resultText.innerText = 'OUT!';
+                resultText.className = 'text-6xl md:text-7xl font-black uppercase tracking-widest drop-shadow-md text-red-500 animate-bounce';
+                document.getElementById('billy-emoji').innerHTML = `<img src="billy2.gif" alt="Billy Zapped" class="max-w-full max-h-full object-contain mx-auto" style="height: 250px;" onerror="this.onerror=null; this.outerHTML='💀';">`;
+                document.getElementById('lightning').classList.remove('hide');
+                autoAdvanceTimeout = setTimeout(generateNextTurn, 4500); 
+            } else {
+                survivors++;
+                playSound('safe');
+                document.getElementById('survivors-count').innerText = survivors;
+                resultText.innerText = 'SAFE!';
+                resultText.className = 'text-6xl md:text-7xl font-black uppercase tracking-widest drop-shadow-md text-green-500 animate-bounce';
+                document.getElementById('billy-emoji').innerHTML = `<img src="billy1.gif" alt="Billy" class="max-w-full max-h-full object-contain mx-auto" style="height: 250px;" onerror="this.onerror=null; this.outerHTML='😌';">`;
+                document.getElementById('dark-clouds').classList.remove('animate-roll-in');
+                document.getElementById('dark-clouds').classList.add('animate-roll-out');
+                document.getElementById('billy-emoji').classList.add('animate-float');
+                autoAdvanceTimeout = setTimeout(generateNextTurn, 2500);
+            }
+        }
+
+        function pauseGame() {
+            clearInterval(timerInterval);
+            clearTimeout(autoAdvanceTimeout);
+            clearInterval(shuffleInterval);
+            document.getElementById('pause-overlay').classList.remove('hide');
+        }
+
+        function resumeGame() {
+            initAudio();
+            document.getElementById('pause-overlay').classList.add('hide');
+            
+            if (gameState === 'playing') {
+                startTimerInterval();
+                startShuffleInterval();
+            } else if (gameState === 'clouds') {
+                autoAdvanceTimeout = setTimeout(resolveLuck, 1500);
+            } else if (gameState === 'result') {
+                autoAdvanceTimeout = setTimeout(generateNextTurn, 2000); 
+            }
+        }
+
+        // --- BROWSER TAB PAUSE LOGIC ---
+        // Automatically pause the game if the teacher clicks to a different browser tab (like YouTube)
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && currentTab === 'game' && gameState !== 'idle') {
+                pauseGame();
+            }
+        });
+    </script>
+</body>
+</html>
